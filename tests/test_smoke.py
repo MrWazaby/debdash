@@ -14,6 +14,17 @@ import pytest
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def _python_with_gi() -> str:
+    """PyGObject comes from the system python3-gi package, so prefer the
+    system interpreter when it can import gi; fall back to sys.executable."""
+    for candidate in ("/usr/bin/python3", sys.executable):
+        if candidate and subprocess.run(
+            [candidate, "-c", "import gi"], capture_output=True
+        ).returncode == 0:
+            return candidate
+    return sys.executable
+
+
 def _compile_schemas(tmp_path):
     tool = shutil.which("glib-compile-schemas")
     if tool is None:
@@ -37,7 +48,7 @@ def test_app_maps_fullscreen_under_xvfb(tmp_path):
     cmd = ["xvfb-run", "-a"]
     if shutil.which("dbus-run-session"):
         cmd += ["dbus-run-session", "--"]
-    cmd += [sys.executable, "-m", "debdash"]
+    cmd += [_python_with_gi(), "-m", "debdash"]
     proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=90)
     assert "SMOKE_OK" in proc.stdout, f"stdout={proc.stdout}\nstderr={proc.stderr}"
     assert "fullscreen=True" in proc.stdout, proc.stdout
