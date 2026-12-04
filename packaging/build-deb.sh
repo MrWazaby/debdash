@@ -18,7 +18,7 @@ mkdir -p "$STAGE/DEBIAN" \
   "$STAGE/usr/share/icons/hicolor/scalable/apps" \
   "$OUT_DIR"
 
-cp -r "$ROOT/debdash/." "$STAGE/usr/lib/debdash/"
+cp -r "$ROOT/debdash" "$STAGE/usr/lib/debdash/"
 find "$STAGE/usr/lib/debdash" -name '__pycache__' -type d -prune -exec rm -rf {} +
 cp "$ROOT/data/themes/"*.css "$STAGE/usr/share/debdash/themes/"
 cp "$ROOT/data/"*.desktop "$STAGE/usr/share/applications/"
