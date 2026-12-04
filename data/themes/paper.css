@@ -17,7 +17,7 @@ window {
 .accent { color: #ea580c; }
 
 .hero-clock { font-size: 110px; font-weight: 700; letter-spacing: -4px; }
-.hero-date { font-size: 15px; letter-spacing: 3px; }
+.hero-date { font-size: 15px; letter-spacing: 3px; line-height: 1.6; }
 .topbar-clock { font-size: 16px; font-weight: 700; }
 .section-title { font-size: 13px; letter-spacing: 2px; }
 .time-label { font-size: 11px; }
@@ -98,7 +98,7 @@ listbox { background-color: transparent; }
 .flip-digit { font-size: 108px; font-weight: 600; color: #292524; }
 .flip-seam { background-color: rgba(120, 100, 70, 0.55); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
 .flip-weekday { color: #ea580c; font-size: 16px; font-weight: 600; letter-spacing: 3px; }
-.flip-date { color: #44403c; font-size: 16px; letter-spacing: 3px; }
+.flip-date { color: #44403c; font-size: 16px; letter-spacing: 3px; line-height: 1.6; }
 .flip-temp { color: #78716c; font-size: 15px; }
 
 .scanlines { background-image: repeating-linear-gradient(0deg, rgba(120, 100, 70, 0.12) 0px, rgba(120, 100, 70, 0.12) 1px, transparent 1px, transparent 3px); }

@@ -21,7 +21,7 @@ window {
   letter-spacing: -4px;
   text-shadow: 0 0 8px rgba(190, 242, 100, 0.55);
 }
-.hero-date { font-size: 15px; letter-spacing: 3px; text-shadow: 0 0 8px rgba(190, 242, 100, 0.55); }
+.hero-date { font-size: 15px; letter-spacing: 3px; line-height: 1.6; text-shadow: 0 0 8px rgba(190, 242, 100, 0.55); }
 .topbar-clock { font-size: 16px; font-weight: 700; text-shadow: 0 0 8px rgba(190, 242, 100, 0.55); }
 .section-title { font-size: 13px; letter-spacing: 2px; text-shadow: 0 0 8px rgba(190, 242, 100, 0.55); }
 .time-label { font-size: 11px; }
@@ -103,7 +103,7 @@ listbox { background-color: transparent; }
 .flip-digit { font-size: 108px; font-weight: 600; color: #bef264; text-shadow: 0 0 26px rgba(190, 242, 100, 0.55); }
 .flip-seam { background-color: rgba(0, 0, 0, 0.85); box-shadow: 0 1px 0 rgba(163, 230, 53, 0.2); }
 .flip-weekday { color: #fbbf24; font-size: 16px; font-weight: 600; letter-spacing: 3px; }
-.flip-date { color: #bef264; font-size: 16px; letter-spacing: 3px; }
+.flip-date { color: #bef264; font-size: 16px; letter-spacing: 3px; line-height: 1.6; }
 .flip-temp { color: #65a30d; font-size: 15px; }
 
 .scanlines { background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 3px); }
