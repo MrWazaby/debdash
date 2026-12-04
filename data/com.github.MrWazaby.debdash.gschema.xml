@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="com.github.MrWazaby.debdash" path="/com/github/MrWazaby/debdash/">
+    <key name="theme" type="s">
+      <default>'modern'</default>
+      <summary>Active theme</summary>
+      <description>One of: modern, flip, sunset, retro, neon, paper. CSS lives in /usr/share/debdash/themes/&lt;theme&gt;.css</description>
+    </key>
+    <key name="weather-city" type="s">
+      <default>'Paris'</default>
+      <summary>City used for weather geocoding and display</summary>
+    </key>
+    <key name="weather-lat" type="d">
+      <default>48.8566</default>
+      <summary>Weather latitude (0 with lon 0 means: geocode weather-city)</summary>
+    </key>
+    <key name="weather-lon" type="d">
+      <default>2.3522</default>
+      <summary>Weather longitude (0 with lat 0 means: geocode weather-city)</summary>
+    </key>
+    <key name="show-seconds" type="b">
+      <default>false</default>
+      <summary>Show seconds on the hero clock</summary>
+    </key>
+  </schema>
+</schemalist>

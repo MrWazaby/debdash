@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=DebDash
+Comment=Start DebDash fullscreen dashboard at login
+Exec=debdash
+Icon=com.github.MrWazaby.debdash
+Terminal=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=2
+NoDisplay=true

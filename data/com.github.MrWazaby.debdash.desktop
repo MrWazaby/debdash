@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=DebDash
+Comment=Fullscreen dashboard home screen for Phosh tablets (clock, weather, notifications, Spotify)
+Exec=debdash
+Icon=com.github.MrWazaby.debdash
+Terminal=false
+Categories=Utility;DesktopEnvironment;
+Keywords=phosh;dashboard;tablet;home;
+X-GNOME-UsesNotifications=false

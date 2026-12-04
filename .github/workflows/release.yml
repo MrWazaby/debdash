@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version and changelog
+        id: rel
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          PREV="$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)"
+          if [ -n "$PREV" ]; then
+            CHANGELOG="$(git log --no-merges --pretty='- %s (%h)' "$PREV..$TAG")"
+          else
+            CHANGELOG="$(git log --no-merges --pretty='- %s (%h)' "$TAG")"
+          fi
+          {
+            echo "version=$VERSION"
+            echo "changelog<<EOF"
+            echo "$CHANGELOG"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Bump version in packaging files from the tag
+        run: |
+          echo "${{ steps.rel.outputs.version }}" > packaging/VERSION
+          sed -i 's/^version = .*/version = "${{ steps.rel.outputs.version }}"/' pyproject.toml
+
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg-dev libglib2.0-bin
+
+      - name: Build .deb
+        run: bash packaging/build-deb.sh "${{ steps.rel.outputs.version }}"
+
+      - name: Checksums
+        run: sha256sum dist/debdash_*_all.deb > dist/checksums.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: DebDash ${{ steps.rel.outputs.version }}
+          body: |
+            ## Changelog
+            ${{ steps.rel.outputs.changelog }}
+          files: |
+            dist/debdash_*_all.deb
+            dist/checksums.txt
+          draft: false
+          prerelease: false
