@@ -23,7 +23,7 @@ window {
   color: #f5d0fe;
   text-shadow: 0 0 18px rgba(217, 70, 239, 0.65);
 }
-.hero-date { font-size: 15px; letter-spacing: 3px; text-shadow: 0 0 10px rgba(192, 132, 252, 0.6); }
+.hero-date { font-size: 15px; letter-spacing: 3px; line-height: 1.6; text-shadow: 0 0 10px rgba(192, 132, 252, 0.6); }
 .topbar-clock { font-size: 16px; font-weight: 700; text-shadow: 0 0 10px rgba(217, 70, 239, 0.6); }
 .section-title { font-size: 13px; letter-spacing: 2px; }
 .time-label { font-size: 11px; }
@@ -107,7 +107,7 @@ listbox { background-color: transparent; }
 .flip-digit { font-size: 108px; font-weight: 600; color: #22d3ee; text-shadow: 0 0 26px rgba(34, 211, 238, 0.55); }
 .flip-seam { background-color: rgba(0, 0, 0, 0.85); box-shadow: 0 1px 0 rgba(217, 70, 239, 0.25); }
 .flip-weekday { color: #d946ef; font-size: 16px; font-weight: 600; letter-spacing: 3px; text-shadow: 0 0 10px rgba(217, 70, 239, 0.6); }
-.flip-date { color: #f5d0fe; font-size: 16px; letter-spacing: 3px; }
+.flip-date { color: #f5d0fe; font-size: 16px; letter-spacing: 3px; line-height: 1.6; }
 .flip-temp { color: #c084fc; font-size: 15px; }
 
 .scanlines { background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 3px); }

@@ -1,13 +1,12 @@
 from datetime import datetime
 
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import Adw, Gio, GLib, Gtk
 
 from .clockview import ClockView
 from .mpris import SpotifyCard
 from .notifications import NotificationsPanel
 from .status import StatusIcons
 from .themes import THEMES
-from .util import format_clock, format_date
 from .weather import WeatherCard
 
 
@@ -21,6 +20,14 @@ class DebDashWindow(Adw.ApplicationWindow):
 
         self._settings = settings
         self._themes = themes
+
+        self._theme_action = Gio.SimpleAction.new_stateful(
+            "theme",
+            GLib.VariantType("s"),
+            GLib.Variant.new_string(themes.current or settings.get("theme")),
+        )
+        self._theme_action.connect("activate", self._on_theme_action)
+        self.add_action(self._theme_action)
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         root.set_margin_start(28)
@@ -74,13 +81,6 @@ class DebDashWindow(Adw.ApplicationWindow):
         bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
         bar.set_margin_bottom(6)
 
-        self.top_clock = Gtk.Label(label="")
-        self.top_clock.add_css_class("topbar-clock")
-        self.top_date = Gtk.Label(label="")
-        self.top_date.add_css_class("muted")
-        bar.append(self.top_clock)
-        bar.append(self.top_date)
-
         spacer = Gtk.Box()
         spacer.set_hexpand(True)
         bar.append(spacer)
@@ -88,40 +88,36 @@ class DebDashWindow(Adw.ApplicationWindow):
         self.status_icons = StatusIcons()
         bar.append(self.status_icons)
 
-        self._pill_buttons = {}
-        pills = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        for theme_id, label in THEMES:
-            pill = Gtk.ToggleButton(label=label)
-            pill.add_css_class("pill")
-            pill.set_tooltip_text(f"{label} theme")
-            pill.connect("toggled", self._on_pill_toggled, theme_id)
-            self._pill_buttons[theme_id] = pill
-            pills.append(pill)
-        bar.append(pills)
+        bar.append(self._build_menu_button())
         return bar
 
-    def _on_pill_toggled(self, button, theme_id) -> None:
-        if not button.get_active():
-            return
-        for tid, pill in self._pill_buttons.items():
-            if tid != theme_id and pill.get_active():
-                pill.set_active(False)
+    def _build_menu_button(self) -> Gtk.Widget:
+        theme_section = Gio.Menu()
+        for theme_id, label in THEMES:
+            theme_section.append(label, f"win.theme::{theme_id}")
+        menu = Gio.Menu()
+        menu.append_section("Theme", theme_section)
+        menu.append("Quit", "app.quit")
+        button = Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu)
+        button.add_css_class("icon-button")
+        button.set_tooltip_text("Settings")
+        return button
+
+    def _on_theme_action(self, action, param) -> None:
+        theme_id = param.get_string()
+        action.set_state(param)
         self._themes.set_theme(theme_id)
         self._apply_theme(theme_id)
 
     def _apply_theme(self, name) -> None:
-        for tid, pill in self._pill_buttons.items():
-            active = tid == name
-            if pill.get_active() != active:
-                pill.set_active(active)
+        state = self._theme_action.get_state()
+        if state is None or state.get_string() != name:
+            self._theme_action.set_state(GLib.Variant.new_string(name))
         self.clock_view.set_flip_mode(name == "flip")
         self.scanlines.set_visible(name == "retro")
 
     def _tick(self) -> bool:
-        now = datetime.now()
-        self.clock_view.update(now)
-        self.top_clock.set_text(format_clock(now))
-        self.top_date.set_text(format_date(now))
+        self.clock_view.update(datetime.now())
         return True
 
     def _status_tick(self) -> bool:

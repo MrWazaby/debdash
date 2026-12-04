@@ -8,7 +8,10 @@ UP_IFACE = "org.freedesktop.UPower.Device"
 
 
 class StatusIcons(Gtk.Box):
-    """Wifi + battery indicators in the top bar, read over D-Bus."""
+    """Wifi + battery indicators in the top bar. NetworkManager and UPower
+    expose their APIs on the system bus, so read them over that bus."""
+
+    BUS_TYPE = Gio.BusType.SYSTEM
 
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
@@ -29,7 +32,7 @@ class StatusIcons(Gtk.Box):
 
     def update(self) -> None:
         try:
-            bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+            bus = Gio.bus_get_sync(self.BUS_TYPE, None)
             self._update_wifi(bus)
             self._update_battery(bus)
         except GLib.Error:
