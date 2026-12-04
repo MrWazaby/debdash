@@ -36,7 +36,7 @@ class DebDashWindow(Adw.ApplicationWindow):
         self.scanlines.set_valign(Gtk.Align.FILL)
         self.scanlines.set_visible(False)
         overlay.add_overlay(self.scanlines)
-        self.set_child(overlay)
+        self.set_content(overlay)
 
         root.append(self._build_topbar())
 
