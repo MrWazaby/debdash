@@ -49,6 +49,12 @@ def test_app_maps_fullscreen_under_xvfb(tmp_path):
     if shutil.which("dbus-run-session"):
         cmd += ["dbus-run-session", "--"]
     cmd += [_python_with_gi(), "-m", "debdash"]
-    proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=90)
+    try:
+        proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired as exc:
+        tail = exc.stderr or ""
+        if isinstance(tail, bytes):
+            tail = tail.decode(errors="replace")
+        pytest.fail(f"app did not print SMOKE_OK within 60s; stderr tail:\n{tail[-4000:]}")
     assert "SMOKE_OK" in proc.stdout, f"stdout={proc.stdout}\nstderr={proc.stderr}"
     assert "fullscreen=True" in proc.stdout, proc.stdout

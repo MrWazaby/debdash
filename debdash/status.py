@@ -19,7 +19,7 @@ class StatusIcons(Gtk.Box):
         self.battery_icon = Gtk.Image.new_from_icon_name("battery-missing-symbolic")
         self.battery_icon.set_pixel_size(20)
         self.battery_icon.add_css_class("muted")
-        self.battery_label = Gtk.Label("")
+        self.battery_label = Gtk.Label(label="")
         self.battery_label.add_css_class("muted")
         self.battery_label.add_css_class("time-label")
         self.append(self.wifi_icon)

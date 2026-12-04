@@ -74,9 +74,9 @@ class DebDashWindow(Adw.ApplicationWindow):
         bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
         bar.set_margin_bottom(6)
 
-        self.top_clock = Gtk.Label("")
+        self.top_clock = Gtk.Label(label="")
         self.top_clock.add_css_class("topbar-clock")
-        self.top_date = Gtk.Label("")
+        self.top_date = Gtk.Label(label="")
         self.top_date.add_css_class("muted")
         bar.append(self.top_clock)
         bar.append(self.top_date)
