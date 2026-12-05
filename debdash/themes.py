@@ -3,16 +3,12 @@ from gi.repository import Adw, Gdk, GLib, Gtk
 from .paths import theme_path
 
 THEMES = [
-    ("modern", "Modern"),
-    ("flip", "Flip"),
-    ("sunset", "Sunset"),
-    ("retro", "Retro"),
-    ("neon", "Neon"),
-    ("paper", "Paper"),
+    ("dark", "Dark"),
+    ("light", "Light"),
 ]
 
 THEME_IDS = [t[0] for t in THEMES]
-LIGHT_THEMES = {"paper"}
+LIGHT_THEMES = {"light"}
 
 FALLBACK_CSS = b"window { background-color: #0b0f1a; color: #f1f5f9; }"
 
@@ -29,7 +25,7 @@ class ThemeManager:
 
     def apply(self, name: str) -> None:
         if name not in THEME_IDS:
-            name = "modern"
+            name = "dark"
         display = Gdk.Display.get_default()
         if display is None:
             self.current = name

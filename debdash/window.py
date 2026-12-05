@@ -35,15 +35,7 @@ class DebDashWindow(Adw.ApplicationWindow):
         root.set_margin_top(14)
         root.set_margin_bottom(22)
 
-        overlay = Gtk.Overlay()
-        overlay.set_child(root)
-        self.scanlines = Gtk.Box()
-        self.scanlines.add_css_class("scanlines")
-        self.scanlines.set_halign(Gtk.Align.FILL)
-        self.scanlines.set_valign(Gtk.Align.FILL)
-        self.scanlines.set_visible(False)
-        overlay.add_overlay(self.scanlines)
-        self.set_content(overlay)
+        self.set_content(root)
 
         root.append(self._build_topbar())
 
@@ -63,13 +55,13 @@ class DebDashWindow(Adw.ApplicationWindow):
 
         self.clock_view = ClockView(settings)
         left.append(self.clock_view)
-        self.weather_card = WeatherCard(settings, on_temperature=self.clock_view.set_flip_temperature)
-        left.append(self.weather_card)
-
         self.notifications = NotificationsPanel()
-        right.append(self.notifications)
+        left.append(self.notifications)
+
         self.spotify = SpotifyCard()
         right.append(self.spotify)
+        self.weather_card = WeatherCard(settings, on_temperature=self.clock_view.set_flip_temperature)
+        right.append(self.weather_card)
 
         GLib.timeout_add(1000, self._tick)
         GLib.timeout_add_seconds(30, self._status_tick)
@@ -113,8 +105,7 @@ class DebDashWindow(Adw.ApplicationWindow):
         state = self._theme_action.get_state()
         if state is None or state.get_string() != name:
             self._theme_action.set_state(GLib.Variant.new_string(name))
-        self.clock_view.set_flip_mode(name == "flip")
-        self.scanlines.set_visible(name == "retro")
+        self.clock_view.set_flip_mode(True)
 
     def _tick(self) -> bool:
         self.clock_view.update(datetime.now())

@@ -1,3 +1,9 @@
+import hashlib
+import os
+import threading
+import urllib.parse
+import urllib.request
+
 from gi.repository import Gio, GLib, Gtk
 
 from .mpris_parse import is_playing, parse_metadata
@@ -13,13 +19,15 @@ class SpotifyCard(Gtk.Box):
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.add_css_class("card")
+        self.add_css_class("music-card")
         self.set_hexpand(True)
+        self.set_vexpand(True)
+        self.set_valign(Gtk.Align.FILL)
 
         self._props = {}
         self._track = parse_metadata(None)
         self._position_s = 0.0
         self._running = False
-        self._liked = False
         self._updating_scale = False
 
         try:
@@ -33,21 +41,24 @@ class SpotifyCard(Gtk.Box):
         GLib.timeout_add(1000, self._poll)
 
     def _build_ui(self) -> None:
-        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
-        cover = Gtk.Box()
-        cover.add_css_class("cover-art")
-        cover.set_size_request(64, 64)
-        cover_icon = Gtk.Image.new_from_icon_name("audio-x-generic-symbolic")
-        cover_icon.set_pixel_size(30)
-        cover_icon.set_halign(Gtk.Align.CENTER)
-        cover_icon.set_valign(Gtk.Align.CENTER)
-        cover.append(cover_icon)
-        cover.set_valign(Gtk.Align.CENTER)
-        header.append(cover)
+        self.cover = Gtk.Box()
+        self.cover.add_css_class("cover-art")
+        self.cover.set_hexpand(True)
+        self.cover.set_vexpand(True)
+        self.cover.set_valign(Gtk.Align.FILL)
+        self.cover.set_margin_bottom(12)
+        self.cover_icon = Gtk.Image.new_from_icon_name("audio-x-generic-symbolic")
+        self.cover_icon.set_pixel_size(64)
+        self.cover_icon.set_hexpand(True)
+        self.cover_icon.set_vexpand(True)
+        self.cover_icon.set_halign(Gtk.Align.CENTER)
+        self.cover_icon.set_valign(Gtk.Align.CENTER)
+        self.cover_pic = None
+        self._set_cover_child(self.cover_icon)
+        self.append(self.cover)
 
         meta = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         meta.set_hexpand(True)
-        meta.set_valign(Gtk.Align.CENTER)
         self.title_label = Gtk.Label(label="Spotify is not running")
         self.title_label.add_css_class("track-title")
         self.title_label.set_halign(Gtk.Align.START)
@@ -58,8 +69,7 @@ class SpotifyCard(Gtk.Box):
         self.sub_label.set_ellipsize(3)
         meta.append(self.title_label)
         meta.append(self.sub_label)
-        header.append(meta)
-        self.append(header)
+        self.append(meta)
 
         seek_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         self.scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 1, 1)
@@ -84,7 +94,7 @@ class SpotifyCard(Gtk.Box):
         controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         controls.set_halign(Gtk.Align.CENTER)
         self.repeat_button = self._mk_button(
-            "media-playlist-repeat-symbolic", "Toggle repeat", self._toggle_repeat, "control-button")
+            "media-playlist-repeat-symbolic", "Toggle repeat", self._toggle_repeat, "control-button", toggle=True)
         self.prev_button = self._mk_button(
             "media-skip-backward-symbolic", "Previous", lambda _b: self._call("Previous"), "control-button")
         self.play_button = self._mk_button(
@@ -92,16 +102,14 @@ class SpotifyCard(Gtk.Box):
         self.next_button = self._mk_button(
             "media-skip-forward-symbolic", "Next", lambda _b: self._call("Next"), "control-button")
         self.queue_button = self._mk_button("view-list-symbolic", "Queue", None, "control-button")
-        self.like_button = self._mk_button(
-            "emblem-favorite-symbolic", "Like", self._toggle_like, "control-button")
         for b in (self.repeat_button, self.prev_button, self.play_button,
-                  self.next_button, self.queue_button, self.like_button):
+                  self.next_button, self.queue_button):
             controls.append(b)
         self.append(controls)
 
     @staticmethod
-    def _mk_button(icon_name, tooltip, handler, css_class):
-        button = Gtk.Button()
+    def _mk_button(icon_name, tooltip, handler, css_class, toggle=False):
+        button = Gtk.ToggleButton() if toggle else Gtk.Button()
         button.set_icon_name(icon_name)
         button.set_tooltip_text(tooltip)
         button.add_css_class(css_class)
@@ -205,10 +213,6 @@ class SpotifyCard(Gtk.Box):
         self._conn_call_set("LoopStatus", GLib.Variant("s", nxt))
         button.set_active(nxt != "None")
 
-    def _toggle_like(self, button) -> None:
-        self._liked = not self._liked
-        button.set_active(self._liked)
-
     def _conn_call_set(self, prop: str, value) -> None:
         if self._conn is None:
             return
@@ -221,7 +225,62 @@ class SpotifyCard(Gtk.Box):
         except GLib.Error:
             pass
 
+    def _apply_cover(self) -> None:
+        art_url = self._track.get("art_url") or ""
+        if not self._running or not art_url:
+            self._set_cover_icon()
+            return
+        if art_url.startswith("file://"):
+            path = urllib.parse.unquote(urllib.parse.urlparse(art_url).path)
+            if os.path.isfile(path):
+                self._set_cover_file(path)
+            else:
+                self._set_cover_icon()
+            return
+        if art_url.startswith(("http://", "https://")):
+            threading.Thread(target=self._fetch_art, args=(art_url,), daemon=True).start()
+            return
+        self._set_cover_icon()
+
+    def _fetch_art(self, url: str) -> None:
+        try:
+            cache_dir = os.path.join(GLib.get_user_cache_dir(), "debdash")
+            os.makedirs(cache_dir, exist_ok=True)
+            path = os.path.join(cache_dir, hashlib.md5(url.encode()).hexdigest() + ".jpg")
+            if not os.path.isfile(path):
+                req = urllib.request.Request(url, headers={"User-Agent": "debdash/0.1"})
+                with urllib.request.urlopen(req, timeout=8) as resp, open(path, "wb") as f:
+                    f.write(resp.read())
+            GLib.idle_add(self._set_cover_file, path)
+        except Exception:
+            GLib.idle_add(self._set_cover_icon)
+
+    def _set_cover_child(self, widget) -> None:
+        child = self.cover.get_first_child()
+        if child is not None:
+            self.cover.remove(child)
+        self.cover.append(widget)
+
+    def _set_cover_file(self, path: str) -> bool:
+        if self.cover_pic is None:
+            self.cover_pic = Gtk.Picture()
+            self.cover_pic.set_content_fit(Gtk.ContentFit.CONTAIN)
+            self.cover_pic.set_hexpand(True)
+            self.cover_pic.set_vexpand(True)
+            self.cover_pic.set_halign(Gtk.Align.FILL)
+            self.cover_pic.set_valign(Gtk.Align.FILL)
+        self.cover_pic.set_file(Gio.File.new_for_path(path))
+        self.cover.remove_css_class("cover-art")
+        self._set_cover_child(self.cover_pic)
+        return False
+
+    def _set_cover_icon(self) -> bool:
+        self.cover.add_css_class("cover-art")
+        self._set_cover_child(self.cover_icon)
+        return False
+
     def _apply_ui(self) -> None:
+        self._apply_cover()
         if not self._running:
             self.title_label.set_text("Spotify is not running")
             self.sub_label.set_text("Start Spotify to control it here")
