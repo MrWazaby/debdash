@@ -74,8 +74,7 @@ class WeatherCard(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
         self.add_css_class("card")
         self.set_hexpand(True)
-        self.set_vexpand(True)
-        self.set_valign(Gtk.Align.FILL)
+        self.set_valign(Gtk.Align.START)
         self._settings = settings
         self._on_temperature = on_temperature
 

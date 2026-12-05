@@ -15,6 +15,8 @@ class SpotifyCard(Gtk.Box):
         self.add_css_class("card")
         self.add_css_class("music-card")
         self.set_hexpand(True)
+        self.set_vexpand(True)
+        self.set_valign(Gtk.Align.FILL)
 
         self._props = {}
         self._track = parse_metadata(None)
@@ -40,6 +42,8 @@ class SpotifyCard(Gtk.Box):
         cover.set_size_request(112, 112)
         cover_icon = Gtk.Image.new_from_icon_name("audio-x-generic-symbolic")
         cover_icon.set_pixel_size(48)
+        cover_icon.set_hexpand(True)
+        cover_icon.set_vexpand(True)
         cover_icon.set_halign(Gtk.Align.CENTER)
         cover_icon.set_valign(Gtk.Align.CENTER)
         cover.append(cover_icon)
