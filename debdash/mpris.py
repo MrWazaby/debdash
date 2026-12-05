@@ -54,7 +54,7 @@ class SpotifyCard(Gtk.Box):
         self.cover_icon.set_halign(Gtk.Align.CENTER)
         self.cover_icon.set_valign(Gtk.Align.CENTER)
         self.cover_pic = None
-        self.cover.set_child(self.cover_icon)
+        self._set_cover_child(self.cover_icon)
         self.append(self.cover)
 
         meta = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -255,6 +255,12 @@ class SpotifyCard(Gtk.Box):
         except Exception:
             GLib.idle_add(self._set_cover_icon)
 
+    def _set_cover_child(self, widget) -> None:
+        child = self.cover.get_first_child()
+        if child is not None:
+            self.cover.remove(child)
+        self.cover.append(widget)
+
     def _set_cover_file(self, path: str) -> bool:
         if self.cover_pic is None:
             self.cover_pic = Gtk.Picture()
@@ -264,11 +270,11 @@ class SpotifyCard(Gtk.Box):
             self.cover_pic.set_halign(Gtk.Align.FILL)
             self.cover_pic.set_valign(Gtk.Align.FILL)
         self.cover_pic.set_file(Gio.File.new_for_path(path))
-        self.cover.set_child(self.cover_pic)
+        self._set_cover_child(self.cover_pic)
         return False
 
     def _set_cover_icon(self) -> bool:
-        self.cover.set_child(self.cover_icon)
+        self._set_cover_child(self.cover_icon)
         return False
 
     def _apply_ui(self) -> None:
