@@ -23,8 +23,8 @@ def _make_flip_tile() -> Gtk.Widget:
 
 
 class ClockView(Gtk.Box):
-    """Hero clock. In the Flip theme the big label is replaced by two
-    split-flap tiles (HH / MM) plus weekday/date/temperature header."""
+    """Hero clock: two split-flap tiles (HH / MM) plus weekday/date/temperature
+    header, with a plain hero label kept as fallback."""
 
     def __init__(self, settings):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8)

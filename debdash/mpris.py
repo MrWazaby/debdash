@@ -13,6 +13,7 @@ class SpotifyCard(Gtk.Box):
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.add_css_class("card")
+        self.add_css_class("music-card")
         self.set_hexpand(True)
 
         self._props = {}
@@ -36,9 +37,9 @@ class SpotifyCard(Gtk.Box):
         header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
         cover = Gtk.Box()
         cover.add_css_class("cover-art")
-        cover.set_size_request(64, 64)
+        cover.set_size_request(112, 112)
         cover_icon = Gtk.Image.new_from_icon_name("audio-x-generic-symbolic")
-        cover_icon.set_pixel_size(30)
+        cover_icon.set_pixel_size(48)
         cover_icon.set_halign(Gtk.Align.CENTER)
         cover_icon.set_valign(Gtk.Align.CENTER)
         cover.append(cover_icon)

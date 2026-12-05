@@ -20,9 +20,9 @@ Stack: **Python + PyGObject, GTK4 + libadwaita**, single fullscreen window.
   bar with elapsed/total time. Position is polled every second.
 - **Top bar**: compact clock + date, wifi and battery status (NetworkManager /
   UPower over D-Bus), and the theme switcher (pill buttons).
-- **Six runtime-switchable themes** (CSS files under `data/themes/`, applied
-  with a `GtkCssProvider`, persisted in GSettings): Modern, Flip (split-flap
-  clock), Sunset, Retro (CRT scanlines), Neon, Paper.
+- **Split-flap clock design with runtime-switchable color schemes** (CSS files
+  under `data/themes/`, applied with a `GtkCssProvider`, persisted in
+  GSettings): Dark and Light.
 
 ## Requirements
 
@@ -76,14 +76,14 @@ Schema: `com.github.MrWazaby.debdash`
 
 | Key             | Type | Default   | Purpose                                        |
 |-----------------|------|-----------|------------------------------------------------|
-| `theme`         | s    | `modern`  | one of `modern flip sunset retro neon paper`   |
+| `theme`         | s    | `dark`    | one of `dark light`                            |
 | `weather-city`  | s    | `Paris`   | city name shown/geocoded (when lat/lon are 0)  |
 | `weather-lat`   | d    | `48.8566` | weather latitude                               |
 | `weather-lon`   | d    | `2.3522`  | weather longitude                              |
 | `show-seconds`  | b    | `false`   | show seconds on the hero clock                 |
 
 ```sh
-gsettings set com.github.MrWazaby.debdash theme retro
+gsettings set com.github.MrWazaby.debdash theme light
 gsettings set com.github.MrWazaby.debdash weather-city "Lisbon"
 gsettings set com.github.MrWazaby.debdash show-seconds true
 ```
