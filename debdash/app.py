@@ -22,7 +22,7 @@ class DebDashApp(Adw.Application):
         if self.window is None:
             self.window = DebDashWindow(self, self.settings, self.themes)
         self.themes.apply(self.settings.get("theme"))
-        self.window._apply_theme(self.themes.current or "modern")
+        self.window._apply_theme(self.themes.current or "dark")
         self.window.present()
         if os.environ.get("DEBDASH_SMOKE"):
             GLib.timeout_add(1500, self._smoke_check)

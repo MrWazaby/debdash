@@ -3,7 +3,7 @@ from gi.repository import Gio, GLib
 from .paths import APP_ID
 
 DEFAULTS = {
-    "theme": "modern",
+    "theme": "dark",
     "weather-city": "Paris",
     "weather-lat": 48.8566,
     "weather-lon": 2.3522,
