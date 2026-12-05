@@ -270,10 +270,12 @@ class SpotifyCard(Gtk.Box):
             self.cover_pic.set_halign(Gtk.Align.FILL)
             self.cover_pic.set_valign(Gtk.Align.FILL)
         self.cover_pic.set_file(Gio.File.new_for_path(path))
+        self.cover.remove_css_class("cover-art")
         self._set_cover_child(self.cover_pic)
         return False
 
     def _set_cover_icon(self) -> bool:
+        self.cover.add_css_class("cover-art")
         self._set_cover_child(self.cover_icon)
         return False
 
