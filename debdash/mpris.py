@@ -1,3 +1,9 @@
+import hashlib
+import os
+import threading
+import urllib.parse
+import urllib.request
+
 from gi.repository import Gio, GLib, Gtk
 
 from .mpris_parse import is_playing, parse_metadata
@@ -40,7 +46,8 @@ class SpotifyCard(Gtk.Box):
         cover = Gtk.Box()
         cover.add_css_class("cover-art")
         cover.set_size_request(112, 112)
-        cover_icon = Gtk.Image.new_from_icon_name("audio-x-generic-symbolic")
+        self.cover_icon = Gtk.Image.new_from_icon_name("audio-x-generic-symbolic")
+        cover_icon = self.cover_icon
         cover_icon.set_pixel_size(48)
         cover_icon.set_hexpand(True)
         cover_icon.set_vexpand(True)
@@ -226,7 +233,48 @@ class SpotifyCard(Gtk.Box):
         except GLib.Error:
             pass
 
+    def _apply_cover(self) -> None:
+        art_url = self._track.get("art_url") or ""
+        if not self._running or not art_url:
+            self._set_cover_icon()
+            return
+        if art_url.startswith("file://"):
+            path = urllib.parse.unquote(urllib.parse.urlparse(art_url).path)
+            if os.path.isfile(path):
+                self._set_cover_file(path)
+            else:
+                self._set_cover_icon()
+            return
+        if art_url.startswith(("http://", "https://")):
+            threading.Thread(target=self._fetch_art, args=(art_url,), daemon=True).start()
+            return
+        self._set_cover_icon()
+
+    def _fetch_art(self, url: str) -> None:
+        try:
+            cache_dir = os.path.join(GLib.get_user_cache_dir(), "debdash")
+            os.makedirs(cache_dir, exist_ok=True)
+            path = os.path.join(cache_dir, hashlib.md5(url.encode()).hexdigest() + ".jpg")
+            if not os.path.isfile(path):
+                req = urllib.request.Request(url, headers={"User-Agent": "debdash/0.1"})
+                with urllib.request.urlopen(req, timeout=8) as resp, open(path, "wb") as f:
+                    f.write(resp.read())
+            GLib.idle_add(self._set_cover_file, path)
+        except Exception:
+            GLib.idle_add(self._set_cover_icon)
+
+    def _set_cover_file(self, path: str) -> bool:
+        self.cover_icon.set_from_file(path)
+        self.cover_icon.set_pixel_size(112)
+        return False
+
+    def _set_cover_icon(self) -> bool:
+        self.cover_icon.set_from_icon_name("audio-x-generic-symbolic")
+        self.cover_icon.set_pixel_size(48)
+        return False
+
     def _apply_ui(self) -> None:
+        self._apply_cover()
         if not self._running:
             self.title_label.set_text("Spotify is not running")
             self.sub_label.set_text("Start Spotify to control it here")
