@@ -90,7 +90,7 @@ listbox { background-color: transparent; }
   border-radius: 16px;
   color: #faf7f0;
 }
-.music-card .cover-art { border-radius: 16px; }
+.music-card .cover-art { border-radius: 20px; }
 
 .flip-tile {
   background-image: linear-gradient(180deg, #efe6d4 0%, #e6dcc6 49%, #d9cdb2 51%, #ece2cd 100%);
