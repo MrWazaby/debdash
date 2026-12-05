@@ -28,7 +28,7 @@ class SpotifyCard(Gtk.Box):
         self._track = parse_metadata(None)
         self._position_s = 0.0
         self._running = False
-        self._liked = False
+        self._liked_tracks = set()
         self._updating_scale = False
 
         try:
@@ -45,10 +45,10 @@ class SpotifyCard(Gtk.Box):
         header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
         cover = Gtk.Box()
         cover.add_css_class("cover-art")
-        cover.set_size_request(112, 112)
+        cover.set_size_request(160, 160)
         self.cover_icon = Gtk.Image.new_from_icon_name("audio-x-generic-symbolic")
         cover_icon = self.cover_icon
-        cover_icon.set_pixel_size(48)
+        cover_icon.set_pixel_size(64)
         cover_icon.set_hexpand(True)
         cover_icon.set_vexpand(True)
         cover_icon.set_halign(Gtk.Align.CENTER)
@@ -218,8 +218,15 @@ class SpotifyCard(Gtk.Box):
         button.set_active(nxt != "None")
 
     def _toggle_like(self, button) -> None:
-        self._liked = not self._liked
-        button.set_active(self._liked)
+        track_id = self._track.get("track_id")
+        if not track_id:
+            button.set_active(False)
+            return
+        if track_id in self._liked_tracks:
+            self._liked_tracks.discard(track_id)
+        else:
+            self._liked_tracks.add(track_id)
+        button.set_active(track_id in self._liked_tracks)
 
     def _conn_call_set(self, prop: str, value) -> None:
         if self._conn is None:
@@ -265,12 +272,12 @@ class SpotifyCard(Gtk.Box):
 
     def _set_cover_file(self, path: str) -> bool:
         self.cover_icon.set_from_file(path)
-        self.cover_icon.set_pixel_size(112)
+        self.cover_icon.set_pixel_size(160)
         return False
 
     def _set_cover_icon(self) -> bool:
         self.cover_icon.set_from_icon_name("audio-x-generic-symbolic")
-        self.cover_icon.set_pixel_size(48)
+        self.cover_icon.set_pixel_size(64)
         return False
 
     def _apply_ui(self) -> None:
@@ -278,10 +285,11 @@ class SpotifyCard(Gtk.Box):
         if not self._running:
             self.title_label.set_text("Spotify is not running")
             self.sub_label.set_text("Start Spotify to control it here")
-            for b in (self.repeat_button, self.prev_button, self.play_button, self.next_button):
+            self.like_button.set_active(False)
+            for b in (self.repeat_button, self.prev_button, self.play_button, self.next_button, self.like_button):
                 b.set_sensitive(False)
             return
-        for b in (self.repeat_button, self.prev_button, self.play_button, self.next_button):
+        for b in (self.repeat_button, self.prev_button, self.play_button, self.next_button, self.like_button):
             b.set_sensitive(True)
         playing = is_playing(self._props)
         self.play_button.set_icon_name("media-playback-pause-symbolic" if playing else "media-playback-start-symbolic")
@@ -295,6 +303,7 @@ class SpotifyCard(Gtk.Box):
         self.total_label.set_text(format_duration(length_s))
         repeat = self._props.get("LoopStatus", "None")
         self.repeat_button.set_active(repeat != "None")
+        self.like_button.set_active(self._track.get("track_id") in self._liked_tracks)
         self._apply_position()
 
     def _apply_position(self) -> None:
