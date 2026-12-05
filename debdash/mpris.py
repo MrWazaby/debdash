@@ -264,7 +264,7 @@ class SpotifyCard(Gtk.Box):
     def _set_cover_file(self, path: str) -> bool:
         if self.cover_pic is None:
             self.cover_pic = Gtk.Picture()
-            self.cover_pic.set_content_fit(Gtk.ContentFit.COVER)
+            self.cover_pic.set_content_fit(Gtk.ContentFit.CONTAIN)
             self.cover_pic.set_hexpand(True)
             self.cover_pic.set_vexpand(True)
             self.cover_pic.set_halign(Gtk.Align.FILL)
