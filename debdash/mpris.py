@@ -96,7 +96,7 @@ class SpotifyCard(Gtk.Box):
         controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         controls.set_halign(Gtk.Align.CENTER)
         self.repeat_button = self._mk_button(
-            "media-playlist-repeat-symbolic", "Toggle repeat", self._toggle_repeat, "control-button")
+            "media-playlist-repeat-symbolic", "Toggle repeat", self._toggle_repeat, "control-button", toggle=True)
         self.prev_button = self._mk_button(
             "media-skip-backward-symbolic", "Previous", lambda _b: self._call("Previous"), "control-button")
         self.play_button = self._mk_button(
@@ -105,15 +105,15 @@ class SpotifyCard(Gtk.Box):
             "media-skip-forward-symbolic", "Next", lambda _b: self._call("Next"), "control-button")
         self.queue_button = self._mk_button("view-list-symbolic", "Queue", None, "control-button")
         self.like_button = self._mk_button(
-            "emblem-favorite-symbolic", "Like", self._toggle_like, "control-button")
+            "emblem-favorite-symbolic", "Like", self._toggle_like, "control-button", toggle=True)
         for b in (self.repeat_button, self.prev_button, self.play_button,
                   self.next_button, self.queue_button, self.like_button):
             controls.append(b)
         self.append(controls)
 
     @staticmethod
-    def _mk_button(icon_name, tooltip, handler, css_class):
-        button = Gtk.Button()
+    def _mk_button(icon_name, tooltip, handler, css_class, toggle=False):
+        button = Gtk.ToggleButton() if toggle else Gtk.Button()
         button.set_icon_name(icon_name)
         button.set_tooltip_text(tooltip)
         button.add_css_class(css_class)
