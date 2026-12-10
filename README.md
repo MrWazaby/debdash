@@ -16,10 +16,13 @@ Stack: **Python + PyGObject, GTK4 + libadwaita**, single fullscreen window.
   notifications with app name, summary, body and timestamp; per-row dismiss (X)
   calling `CloseNotification`, plus **Clear all**; empty state when none remain.
 - **Spotify control** via MPRIS (`org.mpris.MediaPlayer2.spotify`): play/pause,
-  next, previous, repeat, title/artist/album, like toggle, and a draggable seek
-  bar with elapsed/total time. Position is polled every second.
+  next, previous, repeat, title/artist/album, like toggle, a draggable seek
+  bar with elapsed/total time, a **volume slider**, and an animated **wave
+  spectrum** that dances while the track is playing. Position is polled every
+  second.
 - **Top bar**: compact clock + date, wifi and battery status (NetworkManager /
-  UPower over D-Bus), and the theme switcher (pill buttons).
+  UPower over D-Bus), a **fullscreen on/off button**, and the theme switcher
+  (pill buttons).
 - **Split-flap clock design with runtime-switchable color schemes** (CSS files
   under `data/themes/`, applied with a `GtkCssProvider`, persisted in
   GSettings): Dark and Light.

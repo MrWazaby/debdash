@@ -32,3 +32,11 @@ def parse_metadata(metadata) -> dict:
 
 def is_playing(props: dict) -> bool:
     return props.get("PlaybackStatus") == "Playing"
+
+
+def clamp_volume(value) -> float:
+    try:
+        volume = float(value)
+    except (TypeError, ValueError):
+        return 1.0
+    return max(0.0, min(1.0, volume))
