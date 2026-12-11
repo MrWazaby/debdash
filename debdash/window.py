@@ -80,8 +80,25 @@ class DebDashWindow(Adw.ApplicationWindow):
         self.status_icons = StatusIcons()
         bar.append(self.status_icons)
 
+        self.fullscreen_button = Gtk.ToggleButton()
+        self.fullscreen_button.set_icon_name("view-restore-symbolic")
+        self.fullscreen_button.set_active(True)
+        self.fullscreen_button.set_tooltip_text("Toggle fullscreen")
+        self.fullscreen_button.add_css_class("icon-button")
+        self.fullscreen_button.connect("toggled", self._on_fullscreen_toggled)
+        bar.append(self.fullscreen_button)
+
         bar.append(self._build_menu_button())
         return bar
+
+    def _on_fullscreen_toggled(self, button) -> None:
+        active = button.get_active()
+        if active:
+            self.fullscreen()
+        else:
+            self.unfullscreen()
+        self._is_fullscreen = active
+        button.set_icon_name("view-restore-symbolic" if active else "view-fullscreen-symbolic")
 
     def _build_menu_button(self) -> Gtk.Widget:
         theme_section = Gio.Menu()

@@ -1,4 +1,4 @@
-from debdash.mpris_parse import is_playing, parse_metadata
+from debdash.mpris_parse import clamp_volume, is_playing, parse_metadata
 
 
 def test_parse_full_metadata():
@@ -38,3 +38,14 @@ def test_is_playing():
     assert is_playing({"PlaybackStatus": "Playing"})
     assert not is_playing({"PlaybackStatus": "Paused"})
     assert not is_playing({})
+
+
+def test_clamp_volume():
+    assert clamp_volume(0.5) == 0.5
+    assert clamp_volume(0) == 0.0
+    assert clamp_volume(1) == 1.0
+    assert clamp_volume(1.7) == 1.0
+    assert clamp_volume(-0.2) == 0.0
+    assert clamp_volume(None) == 1.0
+    assert clamp_volume("loud") == 1.0
+    assert clamp_volume("0.3") == 0.3

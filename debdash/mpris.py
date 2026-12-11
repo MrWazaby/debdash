@@ -6,8 +6,9 @@ import urllib.request
 
 from gi.repository import Gio, GLib, Gtk
 
-from .mpris_parse import is_playing, parse_metadata
+from .mpris_parse import clamp_volume, is_playing, parse_metadata
 from .util import format_duration
+from .waveview import WaveView
 
 BUS_NAME = "org.mpris.MediaPlayer2.spotify"
 OBJECT_PATH = "/org/mpris/MediaPlayer2"
@@ -29,6 +30,7 @@ class SpotifyCard(Gtk.Box):
         self._position_s = 0.0
         self._running = False
         self._updating_scale = False
+        self._updating_volume = False
 
         try:
             self._conn = Gio.bus_get_sync(Gio.BusType.SESSION, None)
@@ -56,6 +58,10 @@ class SpotifyCard(Gtk.Box):
         self.cover_pic = None
         self._set_cover_child(self.cover_icon)
         self.append(self.cover)
+
+        self.wave = WaveView()
+        self.wave.set_visible(False)
+        self.append(self.wave)
 
         meta = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         meta.set_hexpand(True)
@@ -106,6 +112,18 @@ class SpotifyCard(Gtk.Box):
                   self.next_button, self.queue_button):
             controls.append(b)
         self.append(controls)
+
+        volume_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        volume_icon = Gtk.Image.new_from_icon_name("audio-volume-high-symbolic")
+        volume_icon.add_css_class("muted")
+        volume_box.append(volume_icon)
+        self.volume_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.0, 1.0, 0.05)
+        self.volume_scale.set_hexpand(True)
+        self.volume_scale.set_draw_value(False)
+        self.volume_scale.set_tooltip_text("Volume")
+        self.volume_scale.connect("value-changed", self._on_volume_changed)
+        volume_box.append(self.volume_scale)
+        self.append(volume_box)
 
     @staticmethod
     def _mk_button(icon_name, tooltip, handler, css_class, toggle=False):
@@ -188,6 +206,19 @@ class SpotifyCard(Gtk.Box):
             if "Position" in changed:
                 self._position_s = float(changed["Position"] or 0) / 1_000_000.0
         GLib.idle_add(self._apply_ui)
+
+    def _on_volume_changed(self, scale) -> None:
+        if self._updating_volume or not self._running:
+            return
+        self._conn_call_set("Volume", GLib.Variant("d", scale.get_value()))
+
+    def _apply_volume(self) -> None:
+        volume = clamp_volume(self._props.get("Volume", 1.0))
+        self._updating_volume = True
+        try:
+            self.volume_scale.set_value(volume)
+        finally:
+            self._updating_volume = False
 
     def _poll(self) -> bool:
         if self._running and not self._updating_scale:
@@ -284,12 +315,17 @@ class SpotifyCard(Gtk.Box):
         if not self._running:
             self.title_label.set_text("Spotify is not running")
             self.sub_label.set_text("Start Spotify to control it here")
+            self.wave.set_playing(False)
+            self.wave.set_visible(False)
             for b in (self.repeat_button, self.prev_button, self.play_button, self.next_button):
                 b.set_sensitive(False)
             return
         for b in (self.repeat_button, self.prev_button, self.play_button, self.next_button):
             b.set_sensitive(True)
         playing = is_playing(self._props)
+        self.wave.set_visible(True)
+        self.wave.set_playing(playing)
+        self._apply_volume()
         self.play_button.set_icon_name("media-playback-pause-symbolic" if playing else "media-playback-start-symbolic")
         self.title_label.set_text(self._track["title"])
         sub = self._track["artist"]
