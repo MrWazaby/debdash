@@ -10,6 +10,14 @@ FALLBACK_ICON = "preferences-system-notifications-symbolic"
 
 
 class NotificationsPanel(Gtk.Box):
+    """Active notifications from org.freedesktop.Notifications.
+
+    The panel keeps its own store driven by the Notify / NotificationClosed
+    signals, so notifications appear live even on daemons that do not
+    implement the non-standard GetNotifications method (used only as an
+    initial seed when available). Newest first.
+    """
+
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.set_hexpand(True)
@@ -59,8 +67,12 @@ class NotificationsPanel(Gtk.Box):
         self.empty_box.append(self.empty_label)
         self.append(self.empty_box)
 
-        self._rows = {}
+        self._store = []
         if self._conn is not None:
+            self._conn.signal_subscribe(
+                BUS_NAME, IFACE, "Notify", OBJECT_PATH, None,
+                Gio.DBusSignalFlags.NONE, self._on_notify,
+            )
             self._conn.signal_subscribe(
                 BUS_NAME, IFACE, "NotificationClosed", OBJECT_PATH, None,
                 Gio.DBusSignalFlags.NONE, self._on_closed,
@@ -79,16 +91,48 @@ class NotificationsPanel(Gtk.Box):
             return None
 
     def refresh(self) -> None:
+        """Seed the store from GetNotifications when the daemon supports it."""
         res = self._call("GetNotifications")
-        notifications = []
         if res is not None:
+            known = {n["id"] for n in self._store}
             for raw in res.unpack()[0]:
                 parsed = parse_notification(raw)
-                if parsed is not None:
-                    notifications.append(parsed)
-        for row_id in list(self._rows):
-            self.list_box.remove(self._rows.pop(row_id))
-        for n in notifications:
+                if parsed is not None and parsed["id"] not in known:
+                    self._store.append(parsed)
+                    known.add(parsed["id"])
+        self._render()
+
+    def _on_notify(self, conn, sender, path, iface, signal, params) -> None:
+        values = params.unpack()
+        parsed = parse_notification(values)
+        if parsed is None:
+            return
+        replaces_id = int(values[2]) if len(values) > 2 else 0
+        GLib.idle_add(self._store_notify, parsed, replaces_id)
+
+    def _store_notify(self, n: dict, replaces_id: int) -> bool:
+        drop = {n["id"], replaces_id} if replaces_id else {n["id"]}
+        self._store = [x for x in self._store if x["id"] not in drop]
+        self._store.insert(0, n)
+        self._render()
+        return False
+
+    def _on_closed(self, conn, sender, path, iface, signal, params) -> None:
+        nid = params.unpack()[0]
+        GLib.idle_add(self._store_closed, nid)
+
+    def _store_closed(self, notification_id: int) -> bool:
+        self._store = [x for x in self._store if x["id"] != notification_id]
+        self._render()
+        return False
+
+    def _render(self) -> None:
+        child = self.list_box.get_first_child()
+        while child is not None:
+            nxt = child.get_next()
+            self.list_box.remove(child)
+            child = nxt
+        for n in self._store:
             self._add_row(n)
         self._update_empty_state()
 
@@ -108,7 +152,7 @@ class NotificationsPanel(Gtk.Box):
         text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         text.set_hexpand(True)
         text.set_valign(Gtk.Align.CENTER)
-        headline = Gtk.Label(label=f"{n['app']} · {n['summary']}" if n["summary"] else n["app"])
+        headline = Gtk.Label(label=f"{n['app']} \u00b7 {n['summary']}" if n["summary"] else n["app"])
         headline.add_css_class("notif-title")
         headline.set_halign(Gtk.Align.START)
         headline.set_ellipsize(3)
@@ -136,29 +180,19 @@ class NotificationsPanel(Gtk.Box):
         row.append(close)
 
         self.list_box.append(row)
-        self._rows[n["id"]] = row
 
     def dismiss(self, notification_id: int) -> None:
         self._call("CloseNotification", GLib.Variant("(u)", (notification_id,)))
-        self._remove_row(notification_id)
+        self._store = [x for x in self._store if x["id"] != notification_id]
+        self._render()
 
     def clear_all(self) -> None:
-        for nid in list(self._rows):
-            self._call("CloseNotification", GLib.Variant("(u)", (nid,)))
-            self._remove_row(nid)
-
-    def _on_closed(self, conn, sender, path, iface, signal, params) -> None:
-        nid = params.unpack()[0]
-        GLib.idle_add(self._remove_row, nid)
-
-    def _remove_row(self, notification_id: int) -> bool:
-        row = self._rows.pop(notification_id, None)
-        if row is not None:
-            self.list_box.remove(row)
-        self._update_empty_state()
-        return False
+        for n in list(self._store):
+            self._call("CloseNotification", GLib.Variant("(u)", (n["id"],)))
+        self._store = []
+        self._render()
 
     def _update_empty_state(self) -> None:
-        empty = not self._rows
+        empty = not self._store
         self.empty_box.set_visible(empty)
         self.clear_button.set_visible(not empty)
