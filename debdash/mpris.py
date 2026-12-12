@@ -97,8 +97,12 @@ class SpotifyCard(Gtk.Box):
         seek_box.append(times)
         self.append(seek_box)
 
+        bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        bottom.set_valign(Gtk.Align.CENTER)
+
         controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         controls.set_halign(Gtk.Align.CENTER)
+        controls.set_hexpand(True)
         self.repeat_button = self._mk_button(
             "media-playlist-repeat-symbolic", "Toggle repeat", self._toggle_repeat, "control-button", toggle=True)
         self.prev_button = self._mk_button(
@@ -111,19 +115,24 @@ class SpotifyCard(Gtk.Box):
         for b in (self.repeat_button, self.prev_button, self.play_button,
                   self.next_button, self.queue_button):
             controls.append(b)
-        self.append(controls)
+        bottom.append(controls)
 
-        volume_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        volume_icon = Gtk.Image.new_from_icon_name("audio-volume-high-symbolic")
-        volume_icon.add_css_class("muted")
-        volume_box.append(volume_icon)
-        self.volume_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.0, 1.0, 0.05)
-        self.volume_scale.set_hexpand(True)
+        volume_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        volume_box.set_valign(Gtk.Align.CENTER)
+        self.volume_icon = Gtk.Image.new_from_icon_name("audio-volume-high-symbolic")
+        self.volume_icon.set_pixel_size(16)
+        self.volume_icon.add_css_class("muted")
+        self.volume_icon.set_halign(Gtk.Align.CENTER)
+        volume_box.append(self.volume_icon)
+        self.volume_scale = Gtk.Scale.new_with_range(Gtk.Orientation.VERTICAL, 0.0, 1.0, 0.05)
+        self.volume_scale.add_css_class("volume-scale")
+        self.volume_scale.set_size_request(28, 84)
         self.volume_scale.set_draw_value(False)
         self.volume_scale.set_tooltip_text("Volume")
         self.volume_scale.connect("value-changed", self._on_volume_changed)
         volume_box.append(self.volume_scale)
-        self.append(volume_box)
+        bottom.append(volume_box)
+        self.append(bottom)
 
     @staticmethod
     def _mk_button(icon_name, tooltip, handler, css_class, toggle=False):
@@ -219,6 +228,15 @@ class SpotifyCard(Gtk.Box):
             self.volume_scale.set_value(volume)
         finally:
             self._updating_volume = False
+        if volume <= 0.0:
+            icon = "audio-volume-muted-symbolic"
+        elif volume < 0.34:
+            icon = "audio-volume-low-symbolic"
+        elif volume < 0.67:
+            icon = "audio-volume-medium-symbolic"
+        else:
+            icon = "audio-volume-high-symbolic"
+        self.volume_icon.set_from_icon_name(icon)
 
     def _poll(self) -> bool:
         if self._running and not self._updating_scale:
