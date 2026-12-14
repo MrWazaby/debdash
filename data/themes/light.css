@@ -1,20 +1,21 @@
-/* DebDash — Light color scheme: off-white split-flap smart clock */
+/* DebDash — Light scheme: warm off-white split-flap dashboard.
+   Same system as dark: card radius 20, inner rows 14, pill buttons; flat
+   surfaces; one accent; quiet hover/press states; 44px+ touch targets. */
 window {
-  background-color: #faf7f0;
-  background-image: linear-gradient(180deg, #faf7f0 0%, #f1e9db 100%);
-  color: #292524;
+  background-color: #f7f4ee;
+  color: #26221c;
   font-family: sans-serif;
 }
 
 .card {
-  background-color: rgba(255, 255, 255, 0.75);
-  border: 1px solid rgba(120, 100, 70, 0.25);
-  border-radius: 18px;
-  padding: 18px;
+  background-color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(60, 50, 30, 0.12);
+  border-radius: 20px;
+  padding: 20px;
 }
 
-.muted { color: #78716c; }
-.accent { color: #ea580c; }
+.muted { color: #6f6a60; }
+.accent { color: #d9480f; }
 
 .hero-clock { font-size: 110px; font-weight: 700; letter-spacing: -4px; }
 .hero-date { font-size: 15px; letter-spacing: 3px; line-height: 1.6; }
@@ -26,79 +27,103 @@ window {
 .music-card .track-title { font-size: 26px; }
 .notif-title { font-size: 14px; font-weight: 600; }
 .notif-row { border-radius: 14px; padding: 12px 16px; }
+.notif-row:hover { background-color: rgba(60, 50, 30, 0.06); }
 .empty-state { padding: 22px 16px; font-size: 14px; }
 
 .pill {
   border-radius: 999px;
-  border: 1px solid rgba(120, 100, 70, 0.25);
-  background-color: rgba(255, 255, 255, 0.75);
-  color: #78716c;
+  border: 1px solid rgba(60, 50, 30, 0.16);
+  background-color: rgba(255, 255, 255, 0.8);
+  color: #6f6a60;
   min-height: 44px;
   padding: 0 16px;
   font-size: 12px;
   font-weight: 600;
 }
+.pill:hover { background-color: rgba(60, 50, 30, 0.06); color: #26221c; }
 .pill:checked {
-  background-color: #ea580c;
-  border-color: #ea580c;
-  color: #faf7f0;
+  background-color: #d9480f;
+  border-color: #d9480f;
+  color: #fdf9f3;
 }
 
 .icon-button {
   min-width: 44px;
   min-height: 44px;
-  border-radius: 10px;
-  background-color: transparent;
-  border: none;
-  color: #78716c;
-}
-.control-button {
-  min-width: 48px;
-  min-height: 48px;
   border-radius: 12px;
   background-color: transparent;
   border: none;
-  color: #292524;
+  color: #6f6a60;
 }
-.control-button:checked { color: #ea580c; }
+.icon-button:hover { background-color: rgba(60, 50, 30, 0.07); color: #26221c; }
+.icon-button:active { background-color: rgba(60, 50, 30, 0.12); }
+
+.control-button {
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 14px;
+  background-color: transparent;
+  border: none;
+  color: #26221c;
+}
+.control-button:hover { background-color: rgba(60, 50, 30, 0.07); }
+.control-button:active { background-color: rgba(60, 50, 30, 0.12); }
+.control-button:checked { color: #d9480f; }
+.control-button:disabled { color: rgba(60, 50, 30, 0.3); }
+
 .play-button {
   min-width: 56px;
   min-height: 56px;
-  border-radius: 28px;
-  background-color: #ea580c;
+  border-radius: 999px;
+  background-color: #d9480f;
   border: none;
-  color: #faf7f0;
+  color: #fdf9f3;
 }
+.play-button:hover { background-color: #e85a1c; }
+.play-button:active { background-color: #b93e0c; }
+.play-button:disabled { background-color: rgba(60, 50, 30, 0.12); color: rgba(60, 50, 30, 0.4); }
+
 .clear-all {
   border-radius: 999px;
-  border: 1px solid rgba(120, 100, 70, 0.25);
+  border: 1px solid rgba(60, 50, 30, 0.16);
   background-color: transparent;
-  color: #78716c;
+  color: #6f6a60;
   min-height: 36px;
   padding: 0 12px;
   font-size: 12px;
 }
+.clear-all:hover { background-color: rgba(60, 50, 30, 0.07); color: #26221c; }
 
-scale trough { background-color: rgba(120, 100, 70, 0.25); border-radius: 3px; min-height: 5px; }
-scale highlight { background-color: #ea580c; border-radius: 3px; }
-scale slider { min-width: 14px; min-height: 14px; margin: -5px; background-color: #ea580c; border-radius: 7px; }
+button:focus-visible {
+  outline: 2px solid #d9480f;
+  outline-offset: 2px;
+}
+
+scale.horizontal trough { background-color: rgba(60, 50, 30, 0.18); border-radius: 3px; min-height: 6px; }
+scale.horizontal highlight { background-color: #d9480f; border-radius: 3px; }
+scale.horizontal slider { min-width: 14px; min-height: 14px; margin: -4px; background-color: #d9480f; border-radius: 7px; }
+
+.volume-scale trough { background-color: rgba(60, 50, 30, 0.18); border-radius: 3px; min-width: 6px; }
+.volume-scale highlight { background-color: #d9480f; border-radius: 3px; }
+.volume-scale slider { min-width: 12px; min-height: 12px; margin: -3px; background-color: #d9480f; border-radius: 6px; }
+.volume-scale slider:hover { min-width: 14px; min-height: 14px; margin: -4px; }
 
 listbox { background-color: transparent; }
 
 .cover-art {
-  background-image: linear-gradient(135deg, #ea580c, #78716c);
-  border-radius: 16px;
-  color: #faf7f0;
+  background-color: rgba(217, 72, 15, 0.1);
+  border: 1px solid rgba(217, 72, 15, 0.25);
+  border-radius: 20px;
+  color: #d9480f;
 }
-.music-card .cover-art { border-radius: 20px; }
 
 .flip-tile {
   background-image: linear-gradient(180deg, #efe6d4 0%, #e6dcc6 49%, #d9cdb2 51%, #ece2cd 100%);
-  border: 1px solid rgba(120, 100, 70, 0.25);
+  border: 1px solid rgba(60, 50, 30, 0.16);
   border-radius: 16px;
 }
-.flip-digit { font-size: 108px; font-weight: 600; color: #292524; }
-.flip-seam { background-color: rgba(120, 100, 70, 0.55); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
-.flip-weekday { color: #ea580c; font-size: 16px; font-weight: 600; letter-spacing: 3px; }
+.flip-digit { font-size: 108px; font-weight: 600; color: #26221c; }
+.flip-seam { background-color: rgba(60, 50, 30, 0.5); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+.flip-weekday { color: #d9480f; font-size: 16px; font-weight: 600; letter-spacing: 3px; }
 .flip-date { color: #44403c; font-size: 16px; letter-spacing: 3px; line-height: 1.6; }
-.flip-temp { color: #78716c; font-size: 15px; }
+.flip-temp { color: #6f6a60; font-size: 15px; }

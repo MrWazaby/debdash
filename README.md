@@ -17,7 +17,7 @@ Stack: **Python + PyGObject, GTK4 + libadwaita**, single fullscreen window.
   calling `CloseNotification`, plus **Clear all**; empty state when none remain.
 - **Spotify control** via MPRIS (`org.mpris.MediaPlayer2.spotify`): play/pause,
   next, previous, repeat, title/artist/album, like toggle, a draggable seek
-  bar with elapsed/total time, a **volume slider**, and an animated **wave
+  bar with elapsed/total time, a compact **vertical volume bar**, and an animated **wave
   spectrum** that dances while the track is playing. Position is polled every
   second.
 - **Top bar**: compact clock + date, wifi and battery status (NetworkManager /
