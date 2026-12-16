@@ -68,6 +68,7 @@ class NotificationsPanel(Gtk.Box):
         self.append(self.empty_box)
 
         self._store = []
+        self._next_synthetic_id = 0
         if self._conn is not None:
             self._conn.signal_subscribe(
                 BUS_NAME, IFACE, "Notify", OBJECT_PATH, None,
@@ -97,9 +98,20 @@ class NotificationsPanel(Gtk.Box):
             known = {n["id"] for n in self._store}
             for raw in res.unpack()[0]:
                 parsed = parse_notification(raw)
-                if parsed is not None and parsed["id"] not in known:
+                if parsed is None or parsed["id"] in known:
+                    continue
+                known.add(parsed["id"])
+                match = next(
+                    (x for x in self._store if x["id"] < 0
+                     and x["app"] == parsed["app"]
+                     and x["summary"] == parsed["summary"]
+                     and x["body"] == parsed["body"]),
+                    None,
+                )
+                if match is not None:
+                    match["id"] = parsed["id"]
+                else:
                     self._store.append(parsed)
-                    known.add(parsed["id"])
         self._render()
 
     def _on_notify(self, conn, sender, path, iface, signal, params) -> None:
@@ -107,7 +119,10 @@ class NotificationsPanel(Gtk.Box):
         parsed = parse_notification(values)
         if parsed is None:
             return
-        replaces_id = int(values[2]) if len(values) > 2 else 0
+        if parsed["id"] is None:
+            self._next_synthetic_id -= 1
+            parsed["id"] = self._next_synthetic_id
+        replaces_id = int(values[1]) if len(values) > 1 else 0
         GLib.idle_add(self._store_notify, parsed, replaces_id)
 
     def _store_notify(self, n: dict, replaces_id: int) -> bool:
