@@ -60,7 +60,7 @@ jobs:
           VERSION="$(cat packaging/VERSION)"
           bash packaging/build-deb.sh "$VERSION"
       - name: Upload .deb artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: debdash-deb
           path: dist/debdash_*_all.deb
